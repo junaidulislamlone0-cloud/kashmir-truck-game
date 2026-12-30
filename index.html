@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kashmir Truck Simulator</title>
+<style>
+body{margin:0;background:#91b8ce;font-family:Arial;overflow:hidden}
+canvas{width:100vw;height:100vh}
+#hud{position:absolute;top:10px;left:10px;background:#172b38;color:white;padding:12px;border-radius:8px}
+.controls{position:absolute;bottom:20px;width:100%;display:flex;justify-content:space-around}
+button{font-size:25px;padding:18px;border:0;border-radius:50%;background:#263e50;color:white}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">KASHMIR TRUCK SIMULATOR<br>
+<span id="place">Bandipora</span><br>
+Speed: <span id="speed">0</span> km/h</div>
+<div class="controls">
+<button id="left">◀</button>
+<button id="right">▶</button>
+<button id="brake">■</button>
+<button id="gas">▲</button>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let w,h,speed=0,steer=0,offset=0,dist=0;
+function size(){w=c.width=innerWidth;h=c.height=innerHeight}
+size();onresize=size;
+let hold={};
+['left','right','gas','brake'].forEach(id=>{
+let b=document.getElementById(id);
+b.onpointerdown=e=>{e.preventDefault();hold[id]=true};
+b.onpointerup=b.onpointercancel=b.onpointerleave=()=>hold[id]=false;
+});
+function draw(){
+x.clearRect(0,0,w,h);
+let sky=x.createLinearGradient(0,0,0,h*.4);
+sky.addColorStop(0,'#65a6ce');sky.addColorStop(1,'#e2e6d8');
+x.fillStyle=sky;x.fillRect(0,0,w,h*.4);
+x.fillStyle='#526f55';x.fillRect(0,h*.4,w,h*.6);
+function mountain(a,b,col){
+x.fillStyle=col;x.beginPath();x.moveTo(a,h*.4);
+x.lineTo(b,h*.12);x.lineTo(b+150,h*.4);x.fill();
+}
+for(let i=0;i<8;i++)mountain(i*w/6-40,i*w/6+60,i%2?'#718b88':'#607c7b');
+let bend=Math.sin(dist*.001)*w*.1;
+x.fillStyle='#55585a';x.beginPath();
+x.moveTo(w*.44+bend,h*.4);x.lineTo(w*.56+bend,h*.4);
+x.lineTo(w*1.2,h);x.lineTo(-w*.2,h);x.fill();
+x.strokeStyle='#e8d9a5';x.lineWidth=4;x.setLineDash([25,25]);
+x.beginPath();x.moveTo(w*.5+bend,h*.4);
+x.lineTo(w*.5+offset*30,h);x.stroke();x.setLineDash([]);
+for(let i=0;i<7;i++){
+let z=(i/7+(dist*.0004)%1)%1;
+let yy=h*.4+z*z*h*.6;
+x.fillStyle='#252525';x.beginPath();
+x.ellipse(w*.5+Math.sin(i*5)*w*.15,yy,5+z*24,3+z*7,0,0,7);x.fill();
+}
+x.save();x.translate(w*.5+offset*25,h*.78);x.rotate(steer*.04);
+x.fillStyle='#b7bec0';x.fillRect(-48,-5,96,65);
+x.fillStyle='#b52e25';x.fillRect(-50,-45,100,42);
+x.fillStyle='#273e4b';x.fillRect(-37,-37,74,23);
+x.fillStyle='#d7e5e7';x.fillRect(-33,-34,29,17);x.fillRect(4,-34,29,17);
+x.fillStyle='#17191a';x.fillRect(-56,45,22,25);x.fillRect(34,45,22,25);
+x.restore();
+}
+function loop(){
+steer=hold.left?-1:hold.right?1:0;
+if(hold.gas)speed=Math.min(80,speed+.4);
+else speed=Math.max(0,speed-.1);
+if(hold.brake)speed=Math.max(0,speed-1);
+offset+=steer*(.02+speed*.0005);offset*=.994;
+dist+=speed*.2;
+document.getElementById('speed').textContent=Math.round(speed);
+document.getElementById('place').textContent=
+['Bandipora','Ajar','Mantrigam','Badibaith',
+'Govt Polytechnic College Bandipora'][Math.floor(dist/900)%5];
+draw();requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
